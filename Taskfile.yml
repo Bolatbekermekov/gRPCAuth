@@ -1,0 +1,39 @@
+version: '3'
+
+vars:
+  OUT_WIN: 'protos\\gen\\go'
+  OUT_NIX: 'protos/gen/go'
+
+tasks:
+  gen:
+    desc: Generate gRPC code
+    deps: [gen:win, gen:nix]
+
+  prepare:win:
+    platforms: [windows]
+    cmds:
+      - powershell -NoProfile -Command "New-Item -ItemType Directory -Force -Path protos\gen\go | Out-Null"
+
+  prepare:nix:
+    platforms: [linux, darwin]
+    cmds:
+      - mkdir -p protos/gen/go
+
+  gen:win:
+    platforms: [windows]
+    deps: [prepare:win]
+    cmds:
+      - protoc -I . --go_out={{.OUT_WIN}} --go_opt=paths=source_relative --go-grpc_out={{.OUT_WIN}} --go-grpc_opt=paths=source_relative protos\\proto\\sso\\sso.proto
+
+  gen:nix:
+    platforms: [linux, darwin]
+    deps: [prepare:nix]
+    cmds:
+      - protoc -I . --go_out={{.OUT_NIX}} --go_opt=paths=source_relative --go-grpc_out={{.OUT_NIX}} --go-grpc_opt=paths=source_relative protos/proto/sso/sso.proto
+
+  # Запуск сервиса
+  run:
+    desc: Run SSO gRPC service
+    dir: .
+    cmds:
+      - go run sso/cmd/sso/main.go
