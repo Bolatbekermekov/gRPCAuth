@@ -1,8 +1,7 @@
 package grpcapp
 
 import (
-	"authgrpc/sso/cmd/internal/grpc/auth"
-	authgrpc "authgrpc/sso/cmd/internal/grpc/auth"
+	authgrpc "authgrpc/sso/internal/grpc/auth"
 	"fmt"
 	"log/slog"
 	"net"

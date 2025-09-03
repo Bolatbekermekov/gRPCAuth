@@ -3,6 +3,8 @@ version: '3'
 vars:
   OUT_WIN: 'protos\\gen\\go'
   OUT_NIX: 'protos/gen/go'
+  STORAGE: 'sso/storage/sso.db'
+  MIGRATIONS: 'sso/migrations'
 
 tasks:
   gen:
@@ -37,3 +39,34 @@ tasks:
     dir: .
     cmds:
       - go run sso/cmd/sso/main.go
+
+  migrate:up:
+    desc: Apply all migrations (via Go migrator)
+    cmds:
+      - go run ./sso/cmd/migrator/main.go --migrations-path=sso/migrations
+
+  migrate:down:
+    desc: Rollback last migration
+    cmds:
+      - go run ./sso/cmd/migrator/main.go --migrations-path=sso/migrations --down
+
+  migrate:redo:
+    desc: Redo last migration (down then up)
+    cmds:
+      - go run ./sso/cmd/migrator/main.go --migrations-path=sso/migrations --down
+      - go run ./sso/cmd/migrator/main.go --migrations-path=sso/migrations
+  
+  migrate:to:
+    desc: Migrate to specific version use task migrate:to -- 5
+    cmds:
+      - go run ./sso/cmd/migrator/main.go --migrations-path=sso/migrations --to={{.CLI_ARGS}}
+
+  migrate:steps:
+    desc: Migrate N steps (negative = down) (use task migrate:steps -- -2)
+    cmds:
+      - go run ./sso/cmd/migrator/main.go --migrations-path=sso/migrations --steps={{.CLI_ARGS}}
+
+  migrate:drop:
+    desc: ⚠️ DROP ALL DB OBJECTS (dangerous, irreversibly clears schema)
+    cmds:
+      - go run ./sso/cmd/migrator/main.go --migrations-path=sso/migrations --drop

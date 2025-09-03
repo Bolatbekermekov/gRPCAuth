@@ -1,7 +1,7 @@
 package app
 
 import (
-	grpcapp "authgrpc/sso/cmd/internal/app/grpc"
+	grpcapp "authgrpc/sso/internal/app/grpc"
 	"log/slog"
 	"time"
 )
@@ -13,7 +13,7 @@ type App struct {
 func New(
 	log *slog.Logger,
 	grpcPort int,
-	stragePath string,
+	storagePath string,
 	tokenTTL time.Duration,
 ) *App {
 

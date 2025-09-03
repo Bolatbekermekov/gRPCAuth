@@ -1,0 +1,13 @@
+version: '2'
+sql:
+  - engine: 'postgresql'
+    schema:
+      - 'sso/migrations' # твои миграции (может быть директория или список файлов)
+    queries:
+      - 'sso/internal/storage/queries' # папка с *.sql файлами, где будут комментарии -- name:
+    gen:
+      go:
+        package: 'db' # имя пакета
+        out: 'sso/internal/storage/db' # куда генерировать Go-код
+        sql_package: 'pgx/v5'
+        emit_interface: true

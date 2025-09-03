@@ -1,13 +1,21 @@
 package auth
 
 import (
-	"authgrpc/sso/cmd/internal/domain/models"
+	"authgrpc/sso/internal/domain/models"
+	"authgrpc/sso/internal/lib/jwt"
+	"authgrpc/sso/internal/lib/sl"
+	"authgrpc/sso/internal/storage"
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"time"
 
 	"golang.org/x/crypto/bcrypt"
+)
+
+var (
+	ErrInvalidCredentials = errors.New("invalid credentials")
 )
 
 type Auth struct {
@@ -57,7 +65,45 @@ func (a *Auth) Login(
 	password string,
 	appID int,
 ) (string, error) {
-	panic("not implemented")
+	const op = "Auth.Login"
+
+	log := a.log.With(
+		slog.String("op", op),
+		slog.String("email", email),
+	)
+
+	log.Info("attempting to login user")
+
+	user, err := a.usrProvider.User(ctx, email)
+
+	if err != nil {
+		if errors.Is(err, storage.ErrUserNotFound) {
+			a.log.Warn("user not found", sl.Err(err))
+			return "", fmt.Errorf("%s:%w", op, ErrInvalidCredentials)
+		}
+	}
+	if err := bcrypt.CompareHashAndPassword(user.PassHash, []byte(password)); err != nil {
+		a.log.Info("invalid credentials", sl.Err(err))
+
+		return "", fmt.Errorf("%s:%w", op, ErrInvalidCredentials)
+	}
+
+	app, err := a.appProvider.App(ctx, appID)
+	if err != nil {
+		return "", fmt.Errorf("%s:%w", op, err)
+	}
+
+	log.Info("user logged successfully")
+
+	token, err := jwt.NewToken(user, app, a.tokenTTL)
+	if err != nil {
+		a.log.Error("failed to generate token", sl.Err(err))
+
+		return "", fmt.Errorf("%s:%w", op, err)
+	}
+
+	return token, nil
+
 }
 
 func (a *Auth) RegisterNewUser(
@@ -88,11 +134,33 @@ func (a *Auth) RegisterNewUser(
 
 		return 0, fmt.Errorf("%s:%w", op, err)
 	}
+
+	log.Info("user registered")
+
+	return id, nil
 }
 
 func (a *Auth) isAdmin(
 	ctx context.Context,
 	userID int64,
 ) (bool, error) {
-	panic("not implemented")
+
+	const op = "Auth.Admin"
+
+	log := a.log.With(
+		slog.String("op", op),
+		slog.Int64("user_id", userID),
+	)
+
+	log.Info("checking if user is admin")
+
+	isAdmin, err := a.usrProvider.isAdmin(ctx, userID)
+	if err != nil {
+		return false, fmt.Errorf("%s:% w", op, err)
+	}
+
+	log.Info("checked if user is admin", slog.Bool("is_admin", isAdmin))
+
+	return isAdmin, nil
+
 }

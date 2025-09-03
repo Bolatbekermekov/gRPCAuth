@@ -1,8 +1,8 @@
 package main
 
 import (
-	"authgrpc/sso/cmd/internal/app"
-	"authgrpc/sso/cmd/internal/config"
+	"authgrpc/sso/internal/app"
+	"authgrpc/sso/internal/config"
 	"log/slog"
 	"os"
 	"os/signal"
