@@ -16,7 +16,7 @@ type Auth interface {
 		ctx context.Context,
 		email string,
 		password string,
-		appID int) (token string, err error)
+		appID int64) (token string, err error)
 	RegisterNewUser(
 		ctx context.Context,
 		email string,
@@ -41,7 +41,7 @@ func (s *serverAPI) Login(ctx context.Context, req *ssov1.LoginRequest) (*ssov1.
 		return nil, err
 	}
 
-	token, err := s.auth.Login(ctx, req.GetEmail(), req.GetPassword(), int(req.GetAppId()))
+	token, err := s.auth.Login(ctx, req.GetEmail(), req.GetPassword(), req.GetAppId())
 
 	if err != nil {
 		return nil, status.Error(codes.Internal, "internal error from Login")

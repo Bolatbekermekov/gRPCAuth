@@ -1,5 +1,5 @@
 env: 'dev'
-storage_path: './storage/sso.db'
+storage_path: 'postgres://postgres:Aa03031976@localhost:5432/AuthgRPC?sslmode=disable'
 token_ttl: 1h
 grpc:
   port: 4000

@@ -7,7 +7,7 @@ option go_package = "authgrpc/protos/proto/sso;ssov1";
 service Auth {
 	rpc Register (RegisterRequest) returns (RegisterResponse);
   rpc Login (LoginRequest) returns (LoginResponse);
-  rpc isAdmin(isAdminRequest) returns (isAdminResponse);
+  rpc IsAdmin(isAdminRequest) returns (isAdminResponse);
 }
 message RegisterRequest {
   string email = 1;

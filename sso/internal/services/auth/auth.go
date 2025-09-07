@@ -36,11 +36,11 @@ type UserSaver interface {
 
 type UserProvider interface {
 	User(ctx context.Context, email string) (models.User, error)
-	isAdmin(ctx context.Context, userID int64) (bool, error)
+	IsAdmin(ctx context.Context, userID int64) (bool, error)
 }
 
 type AppProvider interface {
-	App(ctx context.Context, appID int) (models.App, error)
+	App(ctx context.Context, appID int64) (models.App, error)
 }
 
 // New returns a new instance of the Auth service.
@@ -63,7 +63,7 @@ func (a *Auth) Login(
 	ctx context.Context,
 	email string,
 	password string,
-	appID int,
+	appID int64,
 ) (string, error) {
 	const op = "Auth.Login"
 
@@ -140,7 +140,7 @@ func (a *Auth) RegisterNewUser(
 	return id, nil
 }
 
-func (a *Auth) isAdmin(
+func (a *Auth) IsAdmin(
 	ctx context.Context,
 	userID int64,
 ) (bool, error) {
@@ -154,7 +154,7 @@ func (a *Auth) isAdmin(
 
 	log.Info("checking if user is admin")
 
-	isAdmin, err := a.usrProvider.isAdmin(ctx, userID)
+	isAdmin, err := a.usrProvider.IsAdmin(ctx, userID)
 	if err != nil {
 		return false, fmt.Errorf("%s:% w", op, err)
 	}
